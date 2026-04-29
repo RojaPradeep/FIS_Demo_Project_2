@@ -8,12 +8,12 @@ using json = nlohmann::json;
 void AppServer::start(httplib::Server& svr) {
     //Server svr;
 
-       /*svr.Get("/metrics", [&](const Request& req, Response& res) {
+       svr.Get("/metrics", [&](const Request& req, Response& res) {
 
 
         auto cpu = metrics.getCPUUsage();
         auto mem = metrics.getMemoryUsage();
-./
+
         json response;
 
         if (cpu) response["cpu"] = cpu->usage;
@@ -26,7 +26,7 @@ void AppServer::start(httplib::Server& svr) {
             response["mem_error"] = mem.error();
         }
              res.set_content(response.dump(), "application/json");
-    });*/
+    });
     svr.set_mount_point("/", "./web");
     // Add CORS headers to all responses
     svr.set_post_routing_handler([](const auto& req, auto& res) {
@@ -43,7 +43,7 @@ void AppServer::start(httplib::Server& svr) {
         res.set_content("", "text/plain");
     });
        svr.Get("/", [](auto&, auto& res) {
-        std::ifstream file("./web/index.html");
+        std::ifstream file("../web/index.html");
         if (file.good()) {
             std::stringstream buffer;
             buffer << file.rdbuf();
