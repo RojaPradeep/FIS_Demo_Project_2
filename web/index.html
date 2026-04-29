@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>System Dashboard</title>
+    <style>
+        body { font-family: Arial; text-align: center; }
+        .box { margin: 20px; padding: 20px; border-radius: 10px; }
+        .cpu { background: lightblue; }
+        .mem { background: lightgreen; }
+    </style>
+</head>
+<body>
+
+<h1>Realtime System Dashboard</h1>
+
+<div class="box cpu">
+    CPU Usage: <span id="cpu">0</span>%
+</div>
+
+<div class="box mem">
+    Memory Available: <span id="mem">0</span> KB
+</div>
+
+<script>
+async function fetchMetrics() {
+    const res = await fetch('/metrics');
+    const data = await res.json();
+
+    document.getElementById("cpu").innerText = data.cpu.toFixed(2);
+    document.getElementById("mem").innerText = data.mem_available;
+}
+
+setInterval(fetchMetrics, 1000);
+fetchMetrics();
+</script>
+
+</body>
+</html>
