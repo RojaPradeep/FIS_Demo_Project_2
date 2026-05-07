@@ -31,7 +31,7 @@ std::expected<CpuStats, string> SystemMetrics::getCPUUsage() {
     return CpuStats{usage};
 }
 
-std::expected<MemoryStats, string> SystemMetrics::getMemoryUsage() {
+std::expected<MemoryStats, string> SystemMetrics::getMemoryUsage() const {
     ifstream file("/proc/meminfo");
     if (!file.is_open()) {
         return std::unexpected("Failed to open /proc/meminfo");

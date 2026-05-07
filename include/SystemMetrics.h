@@ -2,21 +2,30 @@
 #include <string>
 #include <expected>
 
-struct CpuStats {
-    double usage;
+#include <expected>
+#include <string>
+#include <string_view>
+
+struct CpuStats final {
+    double usage{};   // CPU usage in %
 };
 
-struct MemoryStats {
-    long total;
-    long available;
+struct MemoryStats final {
+    long total{};          // Total memory in KB
+    long available{};      // Available memory in KB
 };
 
-class SystemMetrics {
+class SystemMetrics final {
 public:
-    std::expected<CpuStats, std::string> getCPUUsage();
-    std::expected<MemoryStats, std::string> getMemoryUsage();
+    using Error = std::string;
+
+    [[nodiscard]]
+    std::expected<CpuStats, Error> getCPUUsage();
+
+    [[nodiscard]]
+    std::expected<MemoryStats, Error> getMemoryUsage() const;
 
 private:
-    long prevIdle = 0;
+    long prevIdle  = 0;
     long prevTotal = 0;
 };
