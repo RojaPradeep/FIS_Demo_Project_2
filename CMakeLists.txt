@@ -14,6 +14,8 @@ add_executable(system_monitor
     src/main.cpp
     src/SystemMetrics.cpp
     src/AppServer.cpp
+    src/AlertManager.cpp
+    src/MetricsHistory.cpp
 )
 
 

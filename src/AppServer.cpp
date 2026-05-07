@@ -1,6 +1,8 @@
 #include "AppServer.h"
 #include "httplib.h"
 #include "json.hpp"
+#include <fstream>
+#include <sstream>
 
 using namespace httplib;
 using json = nlohmann::json;
@@ -8,12 +10,10 @@ using json = nlohmann::json;
 void AppServer::start(httplib::Server& svr) {
     //Server svr;
 
-       /*svr.Get("/metrics", [&](const Request& req, Response& res) {
-
-
+       svr.Get("/metrics", [&](const Request& req, Response& res) {
         auto cpu = metrics.getCPUUsage();
         auto mem = metrics.getMemoryUsage();
-./
+
         json response;
 
         if (cpu) response["cpu"] = cpu->usage;
@@ -25,9 +25,24 @@ void AppServer::start(httplib::Server& svr) {
         } else {
             response["mem_error"] = mem.error();
         }
+        if(cpu && mem){
+            auto alerts = alertmanager.checkAlerts(*cpu,*mem);
+            metrichistory.addRecord(*cpu,*mem);
+
+            response["alerts"] = alerts;
+
+            json historyJson = json::array();
+            for(const auto& record : metrichistory.getHistory()){
+                historyJson.push_back({
+                    {"cpu", record.cpuUsage},
+                    {"memoryAvailable", record.memoryAvailable}
+                });
+            }
+            response["history"] = historyJson;
+        }
              res.set_content(response.dump(), "application/json");
-    });*/
-    svr.set_mount_point("/", "./web");
+    });
+    //svr.set_mount_point("/", "./web");
     // Add CORS headers to all responses
     svr.set_post_routing_handler([](const auto& req, auto& res) {
         res.set_header("Access-Control-Allow-Origin", "*");
@@ -43,23 +58,16 @@ void AppServer::start(httplib::Server& svr) {
         res.set_content("", "text/plain");
     });
        svr.Get("/", [](auto&, auto& res) {
-        std::ifstream file("./web/index.html");
+        std::ifstream file("../web/index.html");
         if (file.good()) {
             std::stringstream buffer;
             buffer << file.rdbuf();
             res.set_content(buffer.str(), "text/html");
         } else {
-            res.set_content("<h1>Welcome to Stock Exchange</h1>", "text/html");
-        }
-
-
-        
+            res.set_content("<h1>Index.html not found</h1>", "text/html");
+        }        
     });
-
-       
-
    // svr.set_mount_point("/", "./web");
-
     svr.listen("0.0.0.0", 8080);
 }
 

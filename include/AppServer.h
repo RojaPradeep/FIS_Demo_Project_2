@@ -1,6 +1,8 @@
 #pragma once
 #include <httplib.h>
 #include "SystemMetrics.h"
+#include "AlertManager.h"
+#include "MetricsHistory.h"
 
 class AppServer {
 public:
@@ -8,4 +10,7 @@ public:
 
 private:
     SystemMetrics metrics;
+    AlertManager alertmanager;
+    MetricsHistory metrichistory;
+    
 };
